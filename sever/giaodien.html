@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Bảng Điểm | HCMUTE Pickleball</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+    <style>
+        body { 
+            font-family: 'Lexend', sans-serif; 
+            background-color: #99bee4; /* Màu tối chuyên nghiệp */
+            color: #ffffff; 
+        }
+
+        /* Box style cho Sân */
+        .court-box {
+            background-color: #1b2733; 
+            border-radius: 1rem; 
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid #324d67;
+        }
+        
+        .score-display { font-feature-settings: "tnum"; }
+
+        .hcmute-logo {
+            height: 60px; 
+            width: auto;
+            margin-right: 12px;
+        }
+
+        /* Màu trạng thái */
+        .match-status-đang-đấu { color: #4ade80; font-weight: 900; } 
+        .match-status-sắp-đấu { color: #94a3b8; } 
+        .match-status-kết-thúc { color: #3b82f6; }
+
+        #leaderboard-view { display: none; }
+    </style>
+</head>
+<body class="p-4 sm:p-6">
+    <div class="relative flex min-h-screen w-full flex-col">
+        <header class="sticky top-0 z-10 w-full mb-8 bg-[#101922]/80 backdrop-blur-md">
+            <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+                <div class="flex items-center">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Logo_Tr%C6%B0%E1%BB%9Dng_%C4%90%E1%BA%A1i_H%E1%BB%8Dc_S%C6%B0_Ph%E1%BA%A1m_K%E1%BB%B9_Thu%E1%BA%ADt_TP_H%E1%BB%93_Ch%C3%AD_Minh.png/960px-Logo_Tr%C6%B0%E1%BB%9Dng_%C4%90%E1%BA%A1i_H%E1%BB%8Dc_S%C6%B0_Ph%E1%BA%A1m_K%E1%BB%B9_Thu%E1%BA%ADt_TP_H%E1%BB%93_Ch%C3%AD_Minh.png" alt="Logo" class="hcmute-logo"/>
+                    <div>
+                        <div class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em]">HCMUTE</div>
+                        <h2 class="text-yellow-400 text-lg font-black leading-tight">PICKLEBALL</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-6">
+                    <button id="nav-list" class="text-yellow-400 text-sm font-bold uppercase" onclick="goToListView()">Tỷ số</button>
+                    <button id="nav-leaderboard" class="text-gray-400 hover:text-white text-sm font-bold uppercase" onclick="goToLeaderboardView()">Bảng hạng</button>
+                    <a href="/login" class="flex items-center gap-1 text-gray-400 hover:text-red-400 transition-colors">
+                        <span class="material-symbols-outlined text-lg">lock_person</span>
+                        <span class="hidden sm:inline text-xs font-bold uppercase">Trọng tài</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1">
+            <div class="max-w-7xl mx-auto">
+                <div id="list-view">
+                    <h1 class="text-3xl font-black text-center mb-10 text-white tracking-[0.3em] uppercase">Bảng Điểm Trực Tuyến</h1>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        
+                        <div class="court-box" id="court-1-scores">
+                            <h2 class="flex items-center gap-2 text-xl font-bold uppercase tracking-widest text-yellow-400 mb-6 border-b border-white/10 pb-3">
+                                <span class="size-2 bg-yellow-400 rounded-full animate-pulse"></span> Sân 1
+                            </h2>
+                            <div class="space-y-3">
+                                <script>
+                                    for(let i=0; i<6; i++) {
+                                        document.write(`
+                                            <div id="c1-match-${i}" class="flex items-center bg-[#253441] rounded-xl p-4 border border-white/5 transition-all">
+                                                <div class="flex-1 text-right font-bold text-white pr-4 sm:text-base text-sm truncate">Đội A</div>
+                                                <div class="flex flex-col items-center min-w-[90px]">
+                                                    <div class="bg-gray-700 text-white px-4 py-1 rounded-full font-black text-sm shadow-inner transition-colors">
+                                                        <span class="score-display">0 - 0</span>
+                                                    </div>
+                                                    <span class="match-status-sắp-đấu text-[9px] uppercase mt-2 font-black tracking-widest">Sắp đấu</span>
+                                                </div>
+                                                <div class="flex-1 text-left font-bold text-white pl-4 sm:text-base text-sm truncate">Đội B</div>
+                                            </div>
+                                        `);
+                                    }
+                                </script>
+                            </div>
+                        </div>
+
+                        <div class="court-box" id="court-2-scores">
+                            <h2 class="flex items-center gap-2 text-xl font-bold uppercase tracking-widest text-yellow-400 mb-6 border-b border-white/10 pb-3">
+                                <span class="size-2 bg-yellow-400 rounded-full animate-pulse"></span> Sân 2
+                            </h2>
+                            <div class="space-y-3">
+                                <script>
+                                    for(let i=0; i<6; i++) {
+                                        document.write(`
+                                            <div id="c2-match-${i}" class="flex items-center bg-[#253441] rounded-xl p-4 border border-white/5 transition-all">
+                                                <div class="flex-1 text-right font-bold text-white pr-4 sm:text-base text-sm truncate">Đội E</div>
+                                                <div class="flex flex-col items-center min-w-[90px]">
+                                                    <div class="bg-gray-700 text-white px-4 py-1 rounded-full font-black text-sm shadow-inner transition-colors">
+                                                        <span class="score-display">0 - 0</span>
+                                                    </div>
+                                                    <span class="match-status-sắp-đấu text-[9px] uppercase mt-2 font-black tracking-widest">Sắp đấu</span>
+                                                </div>
+                                                <div class="flex-1 text-left font-bold text-white pl-4 sm:text-base text-sm truncate">Đội F</div>
+                                            </div>
+                                        `);
+                                    }
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="leaderboard-view">
+                    <h1 class="text-3xl font-black text-center mb-10 text-yellow-400 tracking-[0.3em] uppercase">Bảng Xếp Hạng</h1>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="court-box">
+                            <h2 class="text-xl font-bold mb-6 text-white border-b border-white/10 pb-3">Sân 1</h2>
+                            <div id="l1-list" class="space-y-2">
+                                <div class="grid grid-cols-2 p-3 bg-white/5 rounded-lg text-yellow-400 font-bold uppercase text-xs"><span>Đội</span><span class="text-right">Tổng điểm</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội A</span><span id="c1-total-A-score" class="text-right font-black text-yellow-400">0</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội B</span><span id="c1-total-B-score" class="text-right font-black text-yellow-400">0</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội C</span><span id="c1-total-C-score" class="text-right font-black text-yellow-400">0</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội D</span><span id="c1-total-D-score" class="text-right font-black text-yellow-400">0</span></div>
+                            </div>
+                        </div>
+                        <div class="court-box">
+                            <h2 class="text-xl font-bold mb-6 text-white border-b border-white/10 pb-3">Sân 2</h2>
+                            <div id="l2-list" class="space-y-2">
+                                <div class="grid grid-cols-2 p-3 bg-white/5 rounded-lg text-yellow-400 font-bold uppercase text-xs"><span>Đội</span><span class="text-right">Tổng điểm</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội E</span><span id="c2-total-E-score" class="text-right font-black text-yellow-400">0</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội F</span><span id="c2-total-F-score" class="text-right font-black text-yellow-400">0</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội G</span><span id="c2-total-G-score" class="text-right font-black text-yellow-400">0</span></div>
+                                <div class="grid grid-cols-2 p-3 border-b border-white/5"><span>Đội H</span><span id="c2-total-H-score" class="text-right font-black text-yellow-400">0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.hostname}:81`;
+        let socket;
+
+        function goToListView() {
+            document.getElementById('list-view').style.display = 'block';
+            document.getElementById('leaderboard-view').style.display = 'none';
+            document.getElementById('nav-list').className = 'text-yellow-400 text-sm font-bold uppercase';
+            document.getElementById('nav-leaderboard').className = 'text-gray-400 hover:text-white text-sm font-bold uppercase';
+        }
+
+        function goToLeaderboardView() {
+            document.getElementById('list-view').style.display = 'none';
+            document.getElementById('leaderboard-view').style.display = 'block';
+            document.getElementById('nav-leaderboard').className = 'text-yellow-400 text-sm font-bold uppercase';
+            document.getElementById('nav-list').className = 'text-gray-400 hover:text-white text-sm font-bold uppercase';
+        }
+
+        function connectWS() {
+            socket = new WebSocket(wsUrl);
+            socket.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                if (['init', 'update', 'reset'].includes(message.type)) updateUI(message.data);
+            };
+            socket.onclose = () => setTimeout(connectWS, 3000);
+        }
+
+        function updateUI(data) {
+            const courts = ['court1', 'court2'];
+            courts.forEach(cKey => {
+                if (!data[cKey]) return;
+                const prefix = cKey === 'court1' ? 'c1' : 'c2';
+                
+                // Cập nhật trận đấu
+                data[cKey].matches.forEach((match, idx) => {
+                    const el = document.getElementById(`${prefix}-match-${idx}`);
+                    if (!el) return;
+
+                    // Cập nhật tên đội (vị trí 1 và 2)
+                    const names = el.querySelectorAll('.font-bold.text-white');
+                    names[0].innerText = match.teamA;
+                    names[1].innerText = match.teamB;
+
+                    // Cập nhật điểm & trạng thái
+                    const scoreBox = el.querySelector('.score-display').parentElement;
+                    el.querySelector('.score-display').innerText = `${match.scoreA} - ${match.scoreB}`;
+                    
+                    const statusSpan = el.querySelector('span[class*="match-status-"]');
+                    statusSpan.innerText = match.status;
+
+                    // Hiệu ứng ĐANG ĐẤU
+                    if (match.status === 'ĐANG ĐẤU') {
+                        el.classList.add('border-yellow-400/50', 'bg-[#2d3d4d]');
+                        scoreBox.classList.replace('bg-gray-700', 'bg-green-600');
+                        statusSpan.className = 'match-status-đang-đấu text-[9px] uppercase mt-2 font-black tracking-widest animate-pulse';
+                    } else {
+                        el.classList.remove('border-yellow-400/50', 'bg-[#2d3d4d]');
+                        scoreBox.classList.replace('bg-green-600', 'bg-gray-700');
+                        statusSpan.className = `match-status-${match.status === 'KẾT THÚC' ? 'kết-thúc' : 'sắp-đấu'} text-[9px] uppercase mt-2 font-black tracking-widest`;
+                    }
+                });
+
+                // Cập nhật BXH
+                Object.keys(data[cKey].totals).forEach(teamLetter => {
+                    const totalEl = document.getElementById(`${prefix}-total-${teamLetter}-score`);
+                    if (totalEl) totalEl.innerText = data[cKey].totals[teamLetter];
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            connectWS();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html class="dark" lang="vi">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Bảng Điều Khiển Tỷ Số</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "primary": "#137fec",
+                "background-light": "#f6f7f8",
+                "background-dark": "#101922",
+                "surface-dark": "#1b2733",
+                "surface-light": "#ffffff",
+                "border-dark": "#324d67",
+                "border-light": "#e5e7eb",
+              },
+              fontFamily: {
+                "display": ["Lexend", "sans-serif"]
+              },
+              borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "2xl": "2rem", "full": "9999px"},
+            },
+          },
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for better desktop feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            color:#eff1f4
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #324d67; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #137fec; 
+        }
+        /* Custom font for scores (tabular-nums) */
+        .tabular-nums { font-feature-settings: "tnum"; }
+        
+        /* CSS để điểm số luôn hiển thị màu chính, không bị mờ (trắng trong dark mode) */
+        .score-active-color {
+            color: var(--color-text); /* Fallback cho light mode */
+            color: #0f172a; /* Light Mode: slate-900 */
+        }
+        .dark .score-active-color {
+            color: #ffffff; /* Dark Mode: white */
+        }
+        
+        /* Khi trận đấu kết thúc hoặc lỗi, ta vẫn dùng màu mờ */
+        .score-display.finished {
+            color: #94a3b8; /* slate-400 */
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-white antialiased selection:bg-primary selection:text-white">
+<div class="relative flex h-full min-h-screen w-full flex-col overflow-x-hidden">
+
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-border-light dark:border-border-dark bg-surface-light dark:bg-surface-dark px-6 py-4 lg:px-10 sticky top-0 z-50">
+    <div class="flex items-center gap-4">
+        <button onclick="window.location.href='index.html'" class="flex items-center justify-center size-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-primary transition-all active:scale-95" title="Về trang xem điểm">
+            <span class="material-symbols-outlined text-2xl">visibility</span>
+        </button>
+        <div>
+            <h2 class="text-lg font-bold leading-tight tracking-[-0.015em]">Bảng Điều Khiển</h2>
+        </div>
+    </div>
+    
+    <div class="flex items-center gap-4">
+        <div class="flex items-center gap-3 pl-3 border-l border-border-light dark:border-border-dark">
+
+            <button onclick="handleLogout()" class="relative group outline-none" title="Đăng xuất">
+                <div class="bg-center bg-no-repeat bg-cover rounded-full size-12 border-2 border-primary shadow-lg group-hover:opacity-80 transition-all active:scale-90" 
+                     style='background-image: url("https://is1-ssl.mzstatic.com/image/thumb/Purple122/v4/3a/e2/14/3ae214c6-d27a-4bc3-571d-ef2279828425/AppIcon-0-0-1x_U007emarketing-0-0-0-7-0-0-sRGB-0-0-0-GLES2_U002c0-512MB-85-220-0-0.png/1200x630wa.png");'>
+                </div>
+                <div class="absolute -bottom-1 -right-1 size-5 bg-red-500 rounded-full border-2 border-surface-light dark:border-surface-dark flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[12px] text-white font-bold">logout</span>
+                </div>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="flex-1 flex flex-col items-center justify-center py-6 px-4 md:px-6">
+    <div class="w-full max-w-[700px] flex flex-col gap-6"> <!-- Tăng max-width lên 700px để to hơn -->
+        <!-- Court Segmented Control -->
+        <div class="flex justify-center w-full">
+            <div class="flex h-12 w-full max-w-sm items-center justify-center rounded-xl bg-slate-200 dark:bg-surface-dark p-1 border border-border-light dark:border-border-dark">
+                <!-- Sân 1 Control -->
+                <label id="court1-label" class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-white dark:has-[:checked]:bg-primary has-[:checked]:shadow-sm has-[:checked]:text-primary dark:has-[:checked]:text-white text-slate-500 dark:text-slate-400 text-sm font-bold leading-normal transition-all duration-200">
+                    <span class="truncate">Sân 1</span>
+                    <input checked="" class="invisible w-0" name="court-selector" type="radio" value="court1" onclick="switchCourt('court1')"/>
+                </label>
+                <!-- Sân 2 Control -->
+                <label id="court2-label" class="flex cursor-pointer h-full grow items-center justify-center overflow-hidden rounded-lg px-2 has-[:checked]:bg-white dark:has-[:checked]:bg-primary has-[:checked]:shadow-sm has-[:checked]:text-primary dark:has-[:checked]:text-white text-slate-500 dark:text-slate-400 text-sm font-bold leading-normal transition-all duration-200">
+                    <span class="truncate">Sân 2</span>
+                    <input class="invisible w-0" name="court-selector" type="radio" value="court2" onclick="switchCourt('court2')"/>
+                </label>
+            </div>
+        </div>
+        
+        <!-- Scoreboard Card -->
+        <div class="bg-surface-light dark:bg-surface-dark rounded-3xl shadow-2xl border border-border-light dark:border-border-dark overflow-hidden">
+            
+            <!-- Team Names Input -->
+            <div class="flex items-center gap-4 px-6 pt-6 pb-2">
+                <div class="flex-1">
+                    <!-- <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wider">Chủ nhà (A)</label> -->
+                    <input id="teamA-name-input" class="w-full text-center bg-transparent border-b border-border-light dark:border-border-dark focus:border-primary text-3xl font-bold text-slate-900 dark:text-white placeholder-slate-400 py-2 focus:outline-none transition-colors" type="text" value="Đội A"/>
+                </div>
+                <div class="flex text-center items-center justify-center size-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs font-bold">VS</div>
+                <div class="flex-1 text-center">
+                     <input id="teamB-name-input" class="w-full text-center bg-transparent border-b border-border-light dark:border-border-dark focus:border-primary text-3xl font-bold text-slate-900 dark:text-white placeholder-slate-400 py-2 focus:outline-none transition-colors" type="text" value="Đội B"/>
+                </div>
+            </div>
+
+            <!-- Scores & Controls -->
+            <div class="grid grid-cols-2 divide-x divide-border-light dark:divide-border-dark">
+                
+                <!-- Team A Controls -->
+                <div class="flex flex-col items-center justify-center p-8 gap-8 relative group">
+                    <div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                    <!-- SỬA: Dùng class score-active-color để điểm luôn là màu trắng/active -->
+                    <div id="score-A-display" class="text-[7rem] sm:text-[9rem] font-black leading-none tracking-tighter score-active-color tabular-nums drop-shadow-sm">
+                        0
+                    </div>
+                    <div class="flex items-center gap-4 z-10">
+                        <!-- Decrement A -->
+                        <button id="btn-A-minus" onclick="sendCommand('BTN_A')" class="flex  items-center justify-center size-20 sm:size-20 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 transition-all active:scale-95 shadow-lg">
+                            <span class="material-symbols-outlined text-4xl">remove</span>
+                        </button>
+                        <!-- Increment A -->
+                        <button id="btn-A-plus" onclick="sendCommand('BTN_AA')" class="flex items-center justify-center size-20 sm:size-20 rounded-2xl bg-primary text-white hover:bg-blue-600 hover:shadow-lg hover:shadow-primary/30 transition-all active:scale-95 shadow-xl">
+                            <span class="material-symbols-outlined text-5xl">add</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Team B Controls -->
+                <div class="flex flex-col items-center justify-center p-8 gap-8 relative group">
+                    <div class="absolute inset-0 bg-gradient-to-bl from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
+                    <!-- SỬA: Dùng class score-active-color để điểm luôn là màu trắng/active -->
+                    <div id="score-B-display" class="text-[7rem] sm:text-[9rem] font-black leading-none tracking-tighter score-active-color tabular-nums">
+                        0
+                    </div>
+                    <div class="flex items-center gap-4 z-10">
+                        <!-- Decrement B -->
+                        <button id="btn-B-minus" onclick="sendCommand('BTN_B')" class="flex items-center justify-center size-20 sm:size-20 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600 dark:hover:text-red-400 transition-all active:scale-95 shadow-lg">
+                            <span class="material-symbols-outlined text-4xl">remove</span>
+                        </button>
+                        <!-- Increment B -->
+                        <button id="btn-B-plus" onclick="sendCommand('BTN_BB')" class="flex items-center justify-center size-20 sm:size-20 rounded-2xl bg-primary text-white hover:bg-blue-600 hover:shadow-lg hover:shadow-primary/30 transition-all active:scale-95 shadow-xl">
+                            <span class="material-symbols-outlined text-5xl">add</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Set/Match Stats (Optional small bar) -->
+            <div class="border-t border-border-light dark:border-border-dark p-4 bg-slate-50/50 dark:bg-slate-900/50 flex flex-wrap justify-between items-center text-sm">
+                <div class="flex items-center gap-2">
+                    <span class="text-slate-500 dark:text-slate-400 font-medium">Trận hiện tại:</span>
+                    <span id="match-index-display" class="font-bold text-slate-900 dark:text-white">1/6</span>
+                </div>
+                <!-- <div class="flex items-center gap-2">
+                    <span class="text-slate-500 dark:text-slate-400 font-medium">Lượt giao bóng:</span>
+                    <div class="flex items-center gap-1 text-primary font-bold">
+                        <span id="serving-team-display">Đội A</span>
+                        <span class="material-symbols-outlined text-base">sports_tennis</span>
+                    </div>
+                </div> -->
+                <div id="status-display" class="w-full text-center mt-2 font-bold text-red-500 hidden">
+                    GIẢI ĐẤU KẾT THÚC
+                </div>
+            </div>
+            
+            <!-- Admin Manual Set Score (New Feature) -->
+            <div class="border-t border-border-light dark:border-border-dark p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Admin Set Điểm Thủ Công:</p>
+                <div class="flex items-center gap-2">
+                    <input id="manual-score-A" type="number" value="0" min="0" class="w-16 h-10 bg-slate-100 dark:bg-slate-800 border border-border-light dark:border-border-dark text-center rounded-lg text-sm font-bold focus:border-primary focus:ring-primary"/>
+                    <span class="text-base font-bold">-</span>
+                    <input id="manual-score-B" type="number" value="0" min="0" class="w-16 h-10 bg-slate-100 dark:bg-slate-800 border border-border-light dark:border-border-dark text-center rounded-lg text-sm font-bold focus:border-primary focus:ring-primary"/>
+                    <button onclick="setScoreManual()" class="h-10 px-4 py-2 text-sm rounded-lg bg-red-500 text-white font-bold hover:bg-red-600 transition-colors active:scale-95 shadow-md">
+                        Gửi SET
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Action Buttons -->
+        <div class="grid grid-cols-2 gap-4">
+            <button onclick="sendCommand('BTN_MODE')" class="flex items-center justify-center gap-2 h-14 rounded-xl bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:scale-95 group">
+                <span class="material-symbols-outlined text-slate-500 group-hover:text-primary transition-colors">toggle_on</span>
+                <span class="font-bold text-slate-700 dark:text-slate-200 group-hover:text-primary transition-colors">Chuyển Chế Độ</span>
+            </button>
+            <button onclick="sendCommand('BTN_NEXT')" class="flex items-center justify-center gap-2 h-14 rounded-xl bg-primary hover:bg-blue-600 text-white shadow-lg shadow-primary/20 transition-all active:scale-95">
+                <span class="material-symbols-outlined">restart_alt</span>
+                <span class="font-bold">Trận Đấu Mới</span>
+            </button>
+        </div>
+    </div>
+</main>
+
+
+</div>
+
+<script>
+    // --- CẤU HÌNH WEBSOCKET ---
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(wsProtocol + '//' + window.location.host.split(':')[0] + ':81');
+    
+    let activeCourt = 'court1';
+    let currentMatchState = { 
+        court1: { match: 0, scoreA: 0, scoreB: 0, teamA: 'Đội A', teamB: 'Đội B', totalMatches: 6, isServingA: true },
+        court2: { match: 0, scoreA: 0, scoreB: 0, teamA: 'Đội E', teamB: 'Đội F', totalMatches: 6, isServingA: true } 
+    };
+
+    // --- LOGIC CHUYỂN SÂN (Tích hợp vào segmented control) ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // Khởi tạo ban đầu
+        updateCourtDisplay('court1', currentMatchState.court1, true); 
+        
+        // Lắng nghe sự kiện click từ radio buttons
+        document.querySelectorAll('input[name="court-selector"]').forEach(input => {
+            input.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    switchCourt(e.target.value);
+                }
+            });
+        });
+    });
+
+function switchCourt(courtId) {
+        activeCourt = courtId;
+        console.log(`Chuyển sang điều khiển: ${courtId}`);
+        // Cập nhật UI ngay lập tức với dữ liệu cục bộ của sân mới được chọn
+        updateCourtDisplay(courtId, currentMatchState[courtId], true); 
+    }
+
+    // --- CẬP NHẬT GIAO DIỆN VÀ WEBSOCKET ---
+    ws.onopen = () => { console.log('WebSocket kết nối thành công.'); };
+    ws.onclose = () => { console.log('WebSocket đóng.'); };
+    ws.onerror = (error) => { console.error('WebSocket lỗi:', error); };
+
+    ws.onmessage = (event) => {
+        try {
+            const message = JSON.parse(event.data);
+            if (message.type === 'update' || message.type === 'init' || message.type === 'reset') {
+                // Cập nhật trạng thái cục bộ cho cả hai sân
+                if (message.data.court1) {
+                    Object.assign(currentMatchState.court1, parseCourtData(message.data.court1));
+                }
+                if (message.data.court2) {
+                    Object.assign(currentMatchState.court2, parseCourtData(message.data.court2));
+                }
+                // Chỉ cập nhật UI cho sân đang được chọn
+                updateCourtDisplay(activeCourt, currentMatchState[activeCourt], false);
+            }
+        } catch (e) {
+            console.error("Lỗi xử lý tin nhắn WS:", e);
+        }
+    };
+
+    // Hàm phân tích cú pháp dữ liệu từ server (giả định)
+function parseCourtData(cData) {
+        const matchIndex = cData.currentMatchIndex;
+        if (matchIndex >= cData.matches.length) {
+            // Trận đấu kết thúc
+            return {
+                match: matchIndex, scoreA: 'FINAL', scoreB: 'FINAL', totalMatches: cData.matches.length
+            };
+        }
+        const currentMatch = cData.matches[matchIndex];
+        return {
+            match: matchIndex,
+            scoreA: currentMatch.scoreA,
+            scoreB: currentMatch.scoreB,
+            teamA: currentMatch.teamA,
+            teamB: currentMatch.teamB,
+            isServingA: currentMatch.isServingA,
+            totalMatches: cData.matches.length
+        };
+    }
+
+function updateCourtDisplay(courtId, cState, isSwitching) {
+        // Kiểm tra trạng thái kết thúc
+        const isFinished = cState.scoreA === 'FINAL';
+
+        // Cập nhật Tên đội
+        document.getElementById('teamA-name-input').value = cState.teamA;
+        document.getElementById('teamB-name-input').value = cState.teamB;
+        
+        // Cập nhật Điểm số
+        const scoreADisplay = document.getElementById('score-A-display');
+        const scoreBDisplay = document.getElementById('score-B-display');
+        const statusDisplay = document.getElementById('status-display');
+        
+        scoreADisplay.textContent = isFinished ? 'F' : cState.scoreA.toString().padStart(2, '0');
+        scoreBDisplay.textContent = isFinished ? 'I' : cState.scoreB.toString().padStart(2, '0');
+
+        // Cập nhật trạng thái trận đấu (index)
+        document.getElementById('match-index-display').textContent = isFinished 
+            ? `${cState.totalMatches}/${cState.totalMatches}` 
+            : `${cState.match + 1}/${cState.totalMatches}`;
+
+        // Cập nhật Giao bóng (Serving Indicator)
+        const servingEl = document.getElementById('serving-team-display');
+        
+        if (isFinished) {
+            statusDisplay.classList.remove('hidden');
+            servingEl.textContent = '---';
+            
+            // Thêm class mờ khi kết thúc
+            scoreADisplay.classList.add('finished');
+            scoreBDisplay.classList.add('finished');
+
+        } else {
+            statusDisplay.classList.add('hidden');
+            servingEl.textContent = cState.isServingA ? cState.teamA : cState.teamB;
+
+            // Đảm bảo không có class mờ khi trận đang diễn ra (theo yêu cầu)
+            scoreADisplay.classList.remove('finished');
+            scoreBDisplay.classList.remove('finished');
+        }
+        
+        // Cập nhật input Set Score Manual
+        document.getElementById('manual-score-A').value = isFinished ? 0 : cState.scoreA;
+        document.getElementById('manual-score-B').value = isFinished ? 0 : cState.scoreB;
+    }
+
+function sendCommand(command) {
+        const cState = currentMatchState[activeCourt];
+        const commandData = {
+            type: 'REF_COMMAND',
+            command: command, 
+            courtId: activeCourt,
+            currentMatchIndex: cState.match 
+        };
+        
+        // Cập nhật tên đội khi gửi lệnh
+        commandData.teamA = document.getElementById('teamA-name-input').value;
+        commandData.teamB = document.getElementById('teamB-name-input').value;
+
+        if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify(commandData));
+            console.log(`Đã gửi lệnh [${command}] cho ${activeCourt}:`, commandData);
+        } else {
+            console.error("Không thể gửi lệnh: WebSocket chưa sẵn sàng hoặc đã đóng.");
+        }
+    }
+function handleLogout() {
+    // Hiển thị thông báo xác nhận để tránh bấm nhầm khi đang điều khiển trận đấu
+    if (confirm("Bạn có chắc chắn muốn đăng xuất không?")) {
+        window.location.href = 'user.html'; 
+    }
+}
+    // --- GỬI LỆNH SET ĐIỂM THỦ CÔNG ---
+function setScoreManual() {
+        const scoreA = parseInt(document.getElementById('manual-score-A').value);
+        const scoreB = parseInt(document.getElementById('manual-score-B').value);
+
+        if (isNaN(scoreA) || isNaN(scoreB) || scoreA < 0 || scoreB < 0) {
+            console.error("Vui lòng nhập điểm số hợp lệ (>0).");
+            return;
+        }
+        
+        // Gửi lệnh SET_SCORE, logic này tương tự như sendCommand
+        const cState = currentMatchState[activeCourt];
+        const commandData = {
+            type: 'REF_COMMAND',
+            command: 'SET_SCORE', 
+            courtId: activeCourt,
+            scoreA: scoreA, 
+            scoreB: scoreB, 
+            currentMatchIndex: cState.match,
+            teamA: document.getElementById('teamA-name-input').value,
+            teamB: document.getElementById('teamB-name-input').value,
+        };
+        
+        if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify(commandData));
+            console.log(`Đã gửi lệnh Set Score thủ công cho ${activeCourt}:`, commandData);
+        } else {
+            console.error("Không thể gửi lệnh: WebSocket chưa sẵn sàng hoặc đã đóng.");
+        }
+    }
+
+</script>
+</body>
+</html>
